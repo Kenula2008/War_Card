@@ -2,16 +2,22 @@ import random
 import re
 from datetime import datetime
 
+import pytest
+
 from tests.helpers import card
-from war_card.game import Flip, GameResult, Player, Round, play_game
+from war_card.cards import Card
+from war_card.game import Flip, GameResult, Length, Mode, Player, Round, play_game
+from war_card.match import MatchSettings
 from war_card.report import (
+    _card_html,
     format_game,
+    format_html,
     format_log,
     format_round,
     match_summary,
-    save_log,
-    to_html,
+    save_match,
 )
+from war_card.strategies import Difficulty
 
 HUMAN, COMPUTER = Player.HUMAN, Player.COMPUTER
 STARTED = datetime(2026, 12, 7, 10, 53, 56)
@@ -86,23 +92,58 @@ def test_match_summary():
     assert summary == "Final score : Human 1 - 2 Computer"
 
 
-def test_log_header_has_date_time_and_seed():
+def test_log_header_has_date_time_seed_and_mode():
     text = format_log([play_game(random.Random(1))], STARTED, seed=1)
-    assert text.startswith("Date : 2026-12-07\nTime : 10:53:56\nSeed : 1\n")
+    assert text.splitlines()[:4] == [
+        "Date : 2026-12-07",
+        "Time : 10:53:56",
+        "Seed : 1",
+        "Mode : Classic · Full (until one player has every card)",
+    ]
     assert text.splitlines()[-1].startswith("Final score : ")
 
 
-def test_html_is_utf8_and_escaped():
-    page = to_html("<b>A♠ & K♥</b>")
+def test_log_header_shows_tactics_difficulty():
+    settings = MatchSettings(Mode.TACTICS, Length.QUICK, Difficulty.EASY)
+    text = format_log([play_game(random.Random(1), 50)], STARTED, 1, settings)
+    assert "Mode : Tactics · Quick (50 rounds) · Easy computer" in text
+
+
+def test_html_report():
+    results = [play_game(random.Random(7)), GameResult((), 27, 27, True)]
+    assert results[0].winner is Player.HUMAN
+    page = format_html(results, STARTED, seed=7)
+
+    assert page.startswith("<!DOCTYPE html>")
     assert '<meta charset="utf-8">' in page
-    assert "&lt;b&gt;A♠ &amp; K♥&lt;/b&gt;" in page
-    assert "<b>" not in page
+    assert "07 December 2026, 10:53" in page
+    assert "--seed 7" in page
+    assert "Human wins the match!" in page
+    assert "Game 1 — " in page and "Game 2 — " in page
+    assert page.count("<tr") == len(results[0].rounds) + 2  # rounds + 2 header rows
+    assert 'class="tag">WAR' in page
+    assert page.count("<section") == page.count("</section>") == 2
 
 
-def test_save_log_writes_txt_and_html(tmp_path):
-    txt_path, html_path = save_log("hello ♠", tmp_path / "logs", STARTED)
+@pytest.mark.parametrize(
+    ("playing_card", "expected"),
+    [
+        (Card("K", "♥", 13), '<span class="card red" title="K♥">K♥</span>'),
+        (Card("10", "♦", 10), '<span class="card red" title="10♦">10♦</span>'),
+        (Card("A", "♠", 14), '<span class="card" title="A♠">A♠</span>'),
+        (Card("Joker", "Red", 15), '<span class="card red joker" title="Red Joker">R★</span>'),
+        (Card("Joker", "Black", 15), '<span class="card joker" title="Black Joker">B★</span>'),
+    ],
+)
+def test_html_cards_are_coloured_by_suit(playing_card, expected):
+    assert _card_html(playing_card) == expected
+
+
+def test_save_match_writes_txt_and_html(tmp_path):
+    results = [play_game(random.Random(1))]
+    txt_path, html_path = save_match(results, STARTED, 1, MatchSettings(), tmp_path / "logs")
 
     assert re.fullmatch(r"\[26-12-07\]_\[10-53\]_\d{4}\.txt", txt_path.name)
     assert html_path.with_suffix(".txt") == txt_path
-    assert txt_path.read_text(encoding="utf-8") == "hello ♠"
-    assert "hello ♠" in html_path.read_text(encoding="utf-8")
+    assert txt_path.read_text(encoding="utf-8").startswith("Date : 2026-12-07")
+    assert "Match Report" in html_path.read_text(encoding="utf-8")

@@ -2,42 +2,87 @@
 
 [![CI](https://github.com/Kenula2008/War_Card/actions/workflows/ci.yml/badge.svg)](https://github.com/Kenula2008/War_Card/actions/workflows/ci.yml)
 
-A console version of the classic card game **War**, played between a Human and the Computer.
-Every flip, war and result is recorded in a log saved as both `.txt` and `.html`.
+The card game **War** in your terminal: you against the computer, with coloured cards, a live score and a styled match report at the end.
 
-Written in Python using only the standard library. It started as coursework for the Computer Programming module of my Foundation Certificate in Higher Education (see the [`v0.1-coursework`](../../tree/v0.1-coursework) tag) and is being developed into a complete, playable project.
+There are two ways to play: **Classic War**, the traditional game of chance, and **Tactics**, where you hold three cards and choose which one to play against a computer that counts cards.
+
+It started as coursework for the Computer Programming module of my Foundation Certificate in Higher Education. See the [`v0.1-coursework`](../../tree/v0.1-coursework) tag for the original version.
+
+```
+╭───────── Game 1 of 1 · Classic · Round 9 / no limit ─────────╮
+│       YOU                   COMPUTER                         │
+│ ╭───────╮                ╭───────╮                           │
+│ │ 5     │                │ 5     │                           │
+│ │   ♦   │          vs    │   ♣   │                           │
+│ │     5 │                │     5 │                           │
+│ ╰───────╯                ╰───────╯                           │
+│ ▒▒▒ 3 face down   WAR!   3 face down ▒▒▒                     │
+│ ╭───────╮                ╭───────╮                           │
+│ │ 6     │                │ 3     │                           │
+│ │   ♣   │          vs    │   ♥   │                           │
+│ │     6 │                │     3 │                           │
+│ ╰───────╯                ╰───────╯                           │
+│                                                              │
+│ You win the war! +10 cards                                   │
+│                                                              │
+│ You 30 █████████████████░░░░░░░░░░░░░ 24 Computer            │
+╰──────────────────────────────────────────────────────────────╯
+Enter flip  ·  a auto-play to the end  ·  q quit:
+```
 
 ## Features
 
-- 54-card deck: the standard 52 cards plus a Red and a Black Joker
-- Classic War rules, including repeated wars when the cards tie again
-- Play 1 to 5 games in a single run, with a final score
-- **Replayable games:** every log records a seed, and running with `--seed` replays that exact game
-- A timestamped log of every round, saved as plain text and HTML
-- Game engine kept separate from input and output, so it's easy to test and reuse
-- 100+ automated tests, run on every push on Python 3.10 to 3.15 (Linux and Windows)
+- **Two modes:**
+  - **Classic War:** flip and see who wins.
+  - **Tactics:** choose a card from a hand of three, against an *Easy* or *Hard* computer.
+- **Choose the length:** Quick (50 rounds), Standard (200) or Full (until one player has every card).
+- **Matches of 1 to 5 games**, with a final score.
+- **Coloured cards** drawn in the terminal, war animations and a live score bar, using [rich](https://github.com/Textualize/rich).
+- **Match reports:** at the end of a match you can save a styled HTML report and a plain-text log of every round.
+- **Replayable matches:** every match has a seed, and `--seed` replays it exactly.
+- **Simulation mode:** `--auto` plays whole matches with no input, like the original coursework.
+- **Clean design:** the game engine never prints anything, so the same engine drives the terminal game, the simulations and the tests.
+- **170+ automated tests**, run on every push on Python 3.10 to 3.15, on Linux and Windows.
 
 ## Requirements
 
 - Python 3.10 or newer
-- No external packages
+- The [`rich`](https://pypi.org/project/rich/) package, for the interactive game
 
-## How to run
-
-From the project folder:
+## Getting started
 
 ```bash
-python war.py              # play 1 game (default)
-python war.py 3            # play 3 games
-python war.py 3 --seed 7   # replay the exact games from seed 7
-python war.py --help       # show all options
+git clone https://github.com/Kenula2008/War_Card.git
+cd War_Card
+pip install -r requirements.txt
+python war.py
 ```
 
-`python -m war_card` works the same as `python war.py`.
+Use the menu to play Classic or Tactics, watch a simulated match, or read the rules.
 
-The number of games must be between **1 and 5**. Anything else (no number, text, or an out-of-range number) falls back to 1 game.
+**Controls**
 
-Example output:
+| Mode    | What to type                                                       |
+|---------|--------------------------------------------------------------------|
+| Classic | `Enter` flip the next card · `a` auto-play to the end · `q` quit   |
+| Tactics | `1`, `2` or `3` play that card from your hand · `q` quit           |
+
+At the end of a match you'll be asked whether to save a report. Reports go in a `logs/` folder in the folder you run the game from.
+
+> **Tip:** use a terminal with Unicode support, such as Windows Terminal, the VS Code terminal, macOS Terminal or any Linux terminal. Everything else is handled automatically.
+
+## Simulation mode
+
+Play whole matches automatically, with no menus. This is how the original coursework version worked, and it doesn't need `rich`.
+
+```bash
+python war.py 3                       # simulate 3 games of Classic War
+python war.py --auto                  # simulate 1 game
+python war.py 3 --seed 7              # replay the exact match from seed 7
+python war.py --auto 5 --mode tactics --length standard --difficulty easy
+python war.py --auto --no-log         # don't save the log files
+python war.py --help                  # all options
+```
 
 ```
 Game 1: Human wins the game (104 rounds)
@@ -48,11 +93,11 @@ Logs saved to logs\[26-12-07]_[11-19]_8291.txt and logs\[26-12-07]_[11-19]_8291.
 Seed : 7
 ```
 
-Logs are saved in a `logs/` folder in the folder you run the game from. They're named `[yy-mm-dd]_[HH-MM]_<random 4 digits>`.
+In Tactics simulations, the Human side plays the Hard strategy.
 
 ## Rules
 
-**Card values** (highest wins a flip):
+**Card values** (highest wins):
 
 | Card  | 2 to 10 | J  | Q  | K  | A  | Joker |
 |-------|---------|----|----|----|----|-------|
@@ -60,59 +105,33 @@ Logs are saved in a `logs/` folder in the folder you run the game from. They're 
 
 Suits don't affect the value.
 
-**Each round**
-1. The deck is shuffled and each player gets 27 cards.
-2. Both players flip their top card. The higher card wins.
-3. The winner puts all the cards from the round at the bottom of their deck.
+**Classic War**
+1. The deck of 54 cards (including 2 Jokers) is shuffled and each player gets 27.
+2. Each round both players flip their top card. The higher card wins.
+3. The winner puts all the cards from the round, shuffled, at the bottom of their deck.
 
-**War** (when the flipped cards tie)
-1. Each player places 3 cards face down and flips 1 more.
-2. The higher flip wins every card on the table.
+**Tactics** follows the same rules, but each player holds a **hand of 3 cards** drawn from the top of their deck and **chooses** which card to play. Both players choose at the same time.
+- The **Easy** computer plays a random card.
+- The **Hard** computer counts cards. All 54 cards always belong to one of the two players, so it knows which cards you hold, though not which are in your hand. It plays its weakest card that beats at least half of yours, saves its best cards, and throws away its weakest card when nothing is likely to win.
+
+**War** (when the cards tie)
+1. Each player places 3 cards face down and plays 1 more. In Tactics, you choose that card.
+2. The higher card wins every card on the table.
 3. If they tie again, the war repeats.
 4. A player who doesn't have 4 cards to fight the war loses all their remaining cards.
 
 **Winning**
 - A game ends when one player has all 54 cards.
-- If a game reaches 10,000 rounds, the player holding more cards wins. Games almost never get that long, because won cards are shuffled before they go to the bottom of a deck.
-- Each game starts with a new shuffle and deal.
-
-## Sample log
-
-```
-Date : 2026-12-07
-Time : 11:19:14
-Seed : 7
-
- = = =  Game  1  = = =
-##.Human vs Computer
-
-01. K♣ vs 9♠
-    Human wins the round
-    Decks : Human = 28, Computer = 26
-...
-09. 5♦ vs 5♣
-    Tie - WAR begins
-    Both sides place 3 cards face down
-    Reveal : 6♣ vs 3♥
-    Human wins the war (10 cards)
-    Decks : Human = 30, Computer = 24
-...
-Game over in 591 rounds
-Human total cards : 0
-Computer total cards : 54
-War count : 33
-Computer wins the game
-
-Final score : Human 1 - 2 Computer
-```
+- If the round limit is reached first, the player holding more cards wins. Equal cards means a draw.
+- Each game in a match starts with a new shuffle and deal.
 
 ## Development
 
-Set up a virtual environment and install the development tools (pytest, ruff):
+Set up a virtual environment and install the development tools (pytest, ruff, plus rich):
 
 ```bash
 python -m venv .venv
-.venv\Scripts\activate         # Windows
+.venv\Scripts\activate          # Windows
 source .venv/bin/activate         # macOS / Linux
 pip install -r requirements-dev.txt
 ```
@@ -133,18 +152,22 @@ Every push and pull request runs the same checks on GitHub Actions ([`.github/wo
 ```
 War_Card/
 ├── war_card/
-│   ├── __init__.py   # Package version
-│   ├── __main__.py   # Lets you run `python -m war_card`
-│   ├── cards.py      # Card class and the 54-card deck
-│   ├── game.py       # Game engine: rounds, wars and results (no printing)
-│   ├── report.py     # Turns results into .txt / .html logs
-│   └── cli.py        # Command-line options and running the games
-├── tests/            # pytest tests for every module
+│   ├── __init__.py      # Package version
+│   ├── __main__.py      # Lets you run `python -m war_card`
+│   ├── cards.py         # Card class and the 54-card deck
+│   ├── game.py          # Game engine: hands, rounds, wars and results (no printing)
+│   ├── strategies.py    # How the computer chooses cards in Tactics (Easy / Hard)
+│   ├── match.py         # Match settings and automatic simulations
+│   ├── report.py        # Text log and styled HTML match report
+│   ├── interactive.py   # The terminal game: menus, cards and score (rich)
+│   └── cli.py           # Command-line options
+├── tests/               # pytest tests for every module
 ├── .github/workflows/
-│   └── ci.yml        # Runs lint and tests on every push / pull request
-├── war.py            # Launcher: `python war.py`
-├── pyproject.toml    # pytest, coverage and ruff settings
-├── requirements-dev.txt
+│   └── ci.yml           # Runs lint and tests on every push / pull request
+├── war.py               # Launcher: `python war.py`
+├── pyproject.toml       # pytest, coverage and ruff settings
+├── requirements.txt     # What the game needs (rich)
+├── requirements-dev.txt # What development needs (pytest, ruff)
 ├── LICENSE
 └── README.md
 ```

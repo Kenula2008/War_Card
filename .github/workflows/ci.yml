@@ -50,5 +50,9 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - name: Run tests
         run: pytest --cov --cov-report=term-missing
-      - name: Play a real game from the command line
-        run: python war.py 2 --seed 7
+      - name: Simulate matches from the command line
+        run: |
+          python war.py 2 --seed 7
+          python war.py --auto 3 --mode tactics --length standard --difficulty easy
+      - name: Start the interactive game and quit from the menu
+        run: echo 5 | python war.py
