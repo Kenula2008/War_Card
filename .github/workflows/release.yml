@@ -1,0 +1,150 @@
+name: Release
+
+# Pushing a version tag (e.g. v1.0.0) runs the tests, builds the Python
+# package and the standalone downloads, publishes to PyPI and creates the
+# GitHub Release. Running it by hand from the Actions tab only builds, so the
+# downloads can be tried out before a real release.
+on:
+  push:
+    tags: ["v*.*.*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Test
+    uses: ./.github/workflows/ci.yml
+
+  package:
+    name: Build Python package
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Check the tag matches the version in the code
+        if: github.ref_type == 'tag'
+        run: |
+          version=$(python -c "import war_card; print(war_card.__version__)")
+          if [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME doesn't match war_card.__version__ ($version)"
+            exit 1
+          fi
+      - name: Build the wheel and source distribution
+        run: |
+          pip install build twine
+          python -m build
+          twine check --strict dist/*
+      - uses: actions/upload-artifact@v7
+        with:
+          name: python-package
+          path: dist/
+
+  standalone:
+    name: Standalone (${{ matrix.target }})
+    needs: test
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: windows-x64
+          - os: macos-latest
+            target: macos-arm64
+          - os: ubuntu-latest
+            target: linux-x64
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.14"
+      - name: Build a single-file program with PyInstaller
+        run: |
+          pip install . pyinstaller
+          pyinstaller --onefile --name war-card --clean --noconfirm war.py
+      - name: Try the program
+        run: |
+          ./dist/war-card --version
+          ./dist/war-card --auto 2 --seed 7 --no-log
+          # Start a Tactics game, play a few cards, quit to the menu and exit.
+          printf '2\n\n\n\n\n1\n2\n3\nq\n\n5\n' | ./dist/war-card
+      - name: Name the download
+        run: |
+          version=$(python -c "import war_card; print(war_card.__version__)")
+          mkdir upload
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            mv dist/war-card.exe "upload/war-card-$version-${{ matrix.target }}.exe"
+          else
+            # A .tar.gz keeps the file executable after downloading.
+            tar -czf "upload/war-card-$version-${{ matrix.target }}.tar.gz" -C dist war-card
+          fi
+      - uses: actions/upload-artifact@v7
+        with:
+          name: standalone-${{ matrix.target }}
+          path: upload/
+
+  pypi:
+    name: Publish to PyPI
+    if: github.ref_type == 'tag'
+    needs: [package, standalone]
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/war-card/
+    permissions:
+      id-token: write # trusted publishing: PyPI checks this workflow's identity, no password
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: python-package
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+
+  github-release:
+    name: Create GitHub Release
+    if: github.ref_type == 'tag'
+    needs: pypi
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          path: assets/
+          merge-multiple: true
+      - name: Write the release notes from the changelog
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v heading="## [$version]" '
+            index($0, heading) == 1 { found = 1; next }
+            found && /^## \[/ { exit }
+            found && /^\[[^]]+\]: / { exit }
+            found { print }
+          ' CHANGELOG.md > notes.md
+          test -s notes.md || { echo "::error::No CHANGELOG.md section for $version"; exit 1; }
+          cat >> notes.md <<'EOF'
+
+          ## Install
+
+          - **Without Python:** download the file for your system below. See the README for first-run tips.
+          - **With Python 3.10+:** `pipx install war-card`, then run `war-card`.
+          EOF
+      - name: Add checksums
+        run: cd assets && sha256sum * > SHA256SUMS.txt
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: >-
+          gh release create "$GITHUB_REF_NAME" assets/*
+          --title "War Card ${GITHUB_REF_NAME#v}"
+          --notes-file notes.md
+          --verify-tag

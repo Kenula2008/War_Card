@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  workflow_call: # lets the release workflow run these checks first
 
 permissions:
   contents: read
@@ -19,8 +20,8 @@ jobs:
         with:
           python-version: "3.15"
           cache: pip
-          cache-dependency-path: requirements-dev.txt
-      - run: pip install -r requirements-dev.txt
+          cache-dependency-path: pyproject.toml
+      - run: pip install -e ".[dev]"
       - name: Check for problems (ruff check)
         run: ruff check --output-format=github .
       - name: Check formatting (ruff format)
@@ -46,13 +47,34 @@ jobs:
         with:
           python-version: ${{ matrix.python-version }}
           cache: pip
-          cache-dependency-path: requirements-dev.txt
-      - run: pip install -r requirements-dev.txt
+          cache-dependency-path: pyproject.toml
+      - run: pip install -e ".[dev]"
       - name: Run tests
         run: pytest --cov --cov-report=term-missing
       - name: Simulate matches from the command line
         run: |
-          python war.py 2 --seed 7
-          python war.py --auto 3 --mode tactics --length standard --difficulty easy
+          war-card 2 --seed 7 --log-dir reports
+          war-card --auto 3 --mode tactics --length standard --difficulty easy --no-log
+          python war.py --auto --no-log
       - name: Start the interactive game and quit from the menu
-        run: echo 5 | python war.py
+        run: echo 5 | war-card
+
+  package:
+    name: Build package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.15"
+      - name: Build the wheel and source distribution
+        run: |
+          pip install build twine
+          python -m build
+          twine check --strict dist/*
+      - name: Install the wheel in a clean environment and play
+        run: |
+          python -m venv /tmp/clean
+          /tmp/clean/bin/pip install dist/*.whl
+          /tmp/clean/bin/war-card --version
+          /tmp/clean/bin/war-card --auto 2 --no-log

@@ -1,7 +1,7 @@
 """Command-line entry point.
 
-* ``python war.py`` starts the interactive game (menus, Classic and Tactics).
-* ``python war.py --auto`` (or giving a number of games, as in the original
+* ``war-card`` (or ``python war.py``) starts the interactive game.
+* ``war-card --auto`` (or giving a number of games, as in the original
   coursework version) plays a whole match automatically and saves a log.
 """
 
@@ -14,11 +14,10 @@ from pathlib import Path
 from . import __version__
 from .game import Length, Mode
 from .match import MAX_GAMES, MIN_GAMES, MatchSettings, simulate_match
-from .report import game_winner_text, match_summary, save_match
+from .report import default_report_dir, game_winner_text, match_summary, save_match
 from .strategies import Difficulty
 
 DEFAULT_GAMES = 1
-LOG_DIR = Path("logs")
 
 
 def use_utf8_output() -> None:
@@ -49,7 +48,7 @@ def parse_game_count(value: str | None) -> int:
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="war_card",
+        prog="war-card",
         description=(
             "Play the War card game: Human vs Computer. "
             "Run with no options for the interactive game."
@@ -72,6 +71,12 @@ def build_parser() -> argparse.ArgumentParser:
         "--seed",
         type=int,
         help="replay an exact match by using the same seed (shown in every log)",
+    )
+    parser.add_argument(
+        "--log-dir",
+        type=Path,
+        metavar="FOLDER",
+        help="where to save match reports (default: Documents/War Card reports)",
     )
 
     simulation = parser.add_argument_group("simulation options (with --auto)")
@@ -106,7 +111,9 @@ def run_simulation(args: argparse.Namespace) -> int:
         print(match_summary(results))
 
     if not args.no_log:
-        txt_path, html_path = save_match(results, started_at, seed, settings, LOG_DIR)
+        txt_path, html_path = save_match(
+            results, started_at, seed, settings, args.log_dir or default_report_dir()
+        )
         print(f"Logs saved to {txt_path} and {html_path}")
     print(f"Seed : {seed}")
     return 0
@@ -125,12 +132,12 @@ def main(argv: list[str] | None = None) -> int:
         try:
             from .interactive import TerminalGame  # only the interactive game needs rich
         except ImportError:
-            print("The interactive game needs the 'rich' package. Install it with:")
-            print("    pip install -r requirements.txt")
+            print("The interactive game needs the 'rich' package. From the War_Card folder, run:")
+            print("    pip install -e .")
             print("Or run a simulation without it: python war.py --auto")
             return 1
 
-        TerminalGame(seed=args.seed, log_dir=LOG_DIR).run()
+        TerminalGame(seed=args.seed, log_dir=args.log_dir).run()
         return 0
 
     return run_simulation(args)

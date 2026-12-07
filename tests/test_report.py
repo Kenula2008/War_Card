@@ -1,6 +1,8 @@
 import random
 import re
+import sys
 from datetime import datetime
+from pathlib import Path
 
 import pytest
 
@@ -9,7 +11,9 @@ from war_card.cards import Card
 from war_card.game import Flip, GameResult, Length, Mode, Player, Round, play_game
 from war_card.match import MatchSettings
 from war_card.report import (
+    REPORT_FOLDER,
     _card_html,
+    default_report_dir,
     format_game,
     format_html,
     format_log,
@@ -17,6 +21,7 @@ from war_card.report import (
     match_summary,
     save_match,
 )
+from war_card.report import documents_dir as real_documents_dir  # before conftest patches it
 from war_card.strategies import Difficulty
 
 HUMAN, COMPUTER = Player.HUMAN, Player.COMPUTER
@@ -147,3 +152,18 @@ def test_save_match_writes_txt_and_html(tmp_path):
     assert html_path.with_suffix(".txt") == txt_path
     assert txt_path.read_text(encoding="utf-8").startswith("Date : 2026-12-07")
     assert "Match Report" in html_path.read_text(encoding="utf-8")
+
+
+def test_reports_go_in_documents_by_default(documents):
+    assert default_report_dir() == documents / REPORT_FOLDER
+
+
+def test_documents_folder_is_found():
+    folder = real_documents_dir()
+    assert folder.is_absolute()
+    assert folder.name  # e.g. "Documents"
+
+
+def test_documents_folder_without_platformdirs(monkeypatch):
+    monkeypatch.setitem(sys.modules, "platformdirs", None)  # makes the import fail
+    assert real_documents_dir() == Path.home() / "Documents"

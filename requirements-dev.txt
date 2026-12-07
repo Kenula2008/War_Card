@@ -1,5 +1,0 @@
-# Tools for development, plus what the game needs.
--r requirements.txt
-pytest>=9.0
-pytest-cov>=7.0
-ruff>=0.17
