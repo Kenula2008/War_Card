@@ -1,0 +1,178 @@
+.summary {
+  position: relative;
+  display: grid;
+  gap: 36px;
+  max-width: 920px;
+  padding-block: clamp(40px, 8vh, 88px) 40px;
+}
+
+.confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.confetti span {
+  position: absolute;
+  top: 0;
+  border-radius: 2px;
+}
+
+.head {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.headline {
+  font-size: clamp(3.4rem, 12vw, 7.5rem);
+  font-weight: 800;
+  letter-spacing: -0.05em;
+  line-height: 0.95;
+}
+
+.win {
+  background: linear-gradient(120deg, #fff 0%, var(--human) 45%, var(--gold) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 10px 40px rgb(46 230 197 / 0.25));
+}
+
+.loss {
+  background: linear-gradient(120deg, #fff 0%, var(--computer) 70%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.draw {
+  background: linear-gradient(120deg, #fff 0%, var(--brand-2) 70%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.subline {
+  color: var(--text-2);
+  font-size: 1.15rem;
+}
+
+.score {
+  display: flex;
+  gap: 14px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 2.6rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.dash {
+  color: var(--text-3);
+}
+
+.games {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.game {
+  display: grid;
+  gap: 14px;
+  padding: 18px 22px;
+  border-radius: var(--radius);
+}
+
+.gameHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.gameNumber {
+  font-family: var(--font-display);
+  font-weight: 600;
+}
+
+.badge {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.badge-human {
+  background: rgb(46 230 197 / 0.14);
+  color: var(--human);
+}
+
+.badge-computer {
+  background: rgb(255 107 87 / 0.14);
+  color: var(--computer);
+}
+
+.gameStats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 0;
+}
+
+.gameStats dt {
+  color: var(--text-2);
+  font-size: 0.8rem;
+}
+
+.gameStats dd {
+  margin: 0;
+  font-weight: 700;
+  font-size: 1.05rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.miniBar {
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--computer);
+}
+
+.miniBar span {
+  display: block;
+  height: 100%;
+  background: var(--human);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 12px;
+}
+
+.seed {
+  color: var(--text-3);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.seed code {
+  color: var(--text-2);
+}
+
+@media (max-width: 600px) {
+  .gameStats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .actions :global(.btn) {
+    width: 100%;
+  }
+}

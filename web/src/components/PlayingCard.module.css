@@ -1,0 +1,308 @@
+.card {
+  --w: 104px;
+  position: relative;
+  flex: none;
+  width: var(--w);
+  aspect-ratio: 5 / 7;
+  perspective: 900px;
+  border: 0;
+  padding: 0;
+  background: none;
+  border-radius: calc(var(--w) * 0.09);
+  /* Keeps the glow (::after, z-index -1) inside the card instead of behind its container. */
+  isolation: isolate;
+}
+
+.xs {
+  --w: clamp(34px, 7vw, 44px);
+}
+.sm {
+  --w: clamp(52px, 11vw, 68px);
+}
+.md {
+  --w: clamp(70px, 17vw, 104px);
+}
+.lg {
+  --w: clamp(84px, 21vw, 132px);
+}
+.xl {
+  --w: clamp(110px, 26vw, 168px);
+}
+
+.inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  border-radius: inherit;
+}
+
+.side {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+}
+
+.sideBack {
+  transform: rotateY(180deg);
+}
+
+/* --- Face ------------------------------------------------------------- */
+
+.face {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  background:
+    radial-gradient(120% 80% at 30% 0%, #fff 0%, transparent 60%),
+    linear-gradient(160deg, var(--card-face), #f1ece1);
+  box-shadow:
+    inset 0 0 0 1px rgb(0 0 0 / 0.06),
+    inset 0 0 0 calc(var(--w) * 0.035) #fff;
+  container-type: inline-size;
+}
+
+.red {
+  color: var(--suit-red);
+}
+
+.black {
+  color: var(--suit-black);
+}
+
+.corner {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1cqi;
+  line-height: 1;
+}
+
+.cornerTop {
+  top: 7cqi;
+  left: 8cqi;
+}
+
+.cornerBottom {
+  right: 8cqi;
+  bottom: 7cqi;
+  transform: rotate(180deg);
+}
+
+.rank {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 19cqi;
+  letter-spacing: -0.06em;
+}
+
+.cornerSuit {
+  width: 13cqi;
+  height: 13cqi;
+}
+
+.center {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+}
+
+.bigSuit {
+  width: 42cqi;
+  height: 42cqi;
+  filter: drop-shadow(0 2cqi 2cqi rgb(0 0 0 / 0.12));
+}
+
+.aceSuit {
+  width: 58cqi;
+  height: 58cqi;
+  filter: drop-shadow(0 3cqi 3cqi rgb(0 0 0 / 0.16));
+}
+
+.royal {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 58cqi;
+  aspect-ratio: 3 / 4;
+  border-radius: 6cqi;
+  border: 1.2cqi solid currentColor;
+  background:
+    repeating-linear-gradient(45deg, transparent 0 4cqi, rgb(0 0 0 / 0.035) 4cqi 5cqi),
+    linear-gradient(180deg, rgb(255 200 87 / 0.18), rgb(255 200 87 / 0.06));
+  box-shadow: inset 0 0 0 2.4cqi rgb(255 255 255 / 0.7);
+}
+
+.royalLetter {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 34cqi;
+  line-height: 1;
+  margin-top: -6cqi;
+}
+
+.royalSuit {
+  position: absolute;
+  bottom: 7cqi;
+  width: 14cqi;
+  height: 14cqi;
+}
+
+/* --- Jokers ----------------------------------------------------------- */
+
+.joker {
+  color: #fff;
+  overflow: hidden;
+}
+
+.jokerRed {
+  background:
+    radial-gradient(90% 60% at 50% 40%, rgb(255 255 255 / 0.35), transparent 70%),
+    conic-gradient(from 210deg, #ff5f6d, #ffc371, #ff5f6d, #c471f5, #ff5f6d);
+}
+
+.jokerBlack {
+  background:
+    radial-gradient(90% 60% at 50% 40%, rgb(255 255 255 / 0.25), transparent 70%),
+    conic-gradient(from 210deg, #2b2d42, #6a5af9, #1d1e2c, #2ee6c5, #2b2d42);
+}
+
+.jokerStar {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  font-size: 56cqi;
+  line-height: 1;
+  text-shadow: 0 2cqi 6cqi rgb(0 0 0 / 0.3);
+}
+
+.jokerWord {
+  position: absolute;
+  left: 50%;
+  bottom: 13cqi;
+  transform: translateX(-50%);
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 11cqi;
+  letter-spacing: 0.2em;
+  padding-left: 0.2em;
+}
+
+/* --- Back ------------------------------------------------------------- */
+
+.back {
+  width: 100%;
+  height: 100%;
+  padding: calc(var(--w) * 0.06);
+  border-radius: inherit;
+  background: linear-gradient(160deg, #2a2150, #120f26);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12);
+}
+
+.backInner {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  border-radius: calc(var(--w) * 0.05);
+  border: 1px solid rgb(255 200 87 / 0.55);
+  background:
+    radial-gradient(circle at 50% 50%, rgb(139 108 255 / 0.45), transparent 55%),
+    repeating-linear-gradient(45deg, rgb(255 255 255 / 0.05) 0 2px, transparent 2px 9px),
+    repeating-linear-gradient(-45deg, rgb(255 255 255 / 0.05) 0 2px, transparent 2px 9px), #1a1535;
+  overflow: hidden;
+}
+
+.monogram {
+  display: grid;
+  place-items: center;
+  width: 46%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid rgb(255 200 87 / 0.7);
+  background: radial-gradient(circle, #2a2150, #15112b);
+  color: var(--gold);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: calc(var(--w) * 0.2);
+  box-shadow: 0 0 calc(var(--w) * 0.2) rgb(139 108 255 / 0.5);
+}
+
+/* --- Shadows, glows and selection ------------------------------------- */
+
+.card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  box-shadow:
+    0 calc(var(--w) * 0.12) calc(var(--w) * 0.3) calc(var(--w) * -0.08) rgb(0 0 0 / 0.75),
+    0 2px 6px rgb(0 0 0 / 0.35);
+  transition: box-shadow 0.3s;
+}
+
+.glow-win::after {
+  box-shadow:
+    0 0 0 2px var(--human),
+    0 0 calc(var(--w) * 0.45) var(--human-glow),
+    0 calc(var(--w) * 0.12) calc(var(--w) * 0.3) calc(var(--w) * -0.08) rgb(0 0 0 / 0.75);
+}
+
+.glow-lose {
+  filter: saturate(0.7) brightness(0.82);
+  transition: filter 0.3s;
+}
+
+.glow-war::after {
+  box-shadow:
+    0 0 0 2px var(--gold),
+    0 0 calc(var(--w) * 0.5) rgb(255 200 87 / 0.45),
+    0 calc(var(--w) * 0.12) calc(var(--w) * 0.3) calc(var(--w) * -0.08) rgb(0 0 0 / 0.75);
+}
+
+.glow-human::after {
+  box-shadow:
+    0 0 0 2px var(--human),
+    0 0 calc(var(--w) * 0.45) var(--human-glow);
+}
+
+.glow-computer::after {
+  box-shadow:
+    0 0 0 2px var(--computer),
+    0 0 calc(var(--w) * 0.45) var(--computer-glow);
+}
+
+.selectable {
+  cursor: pointer;
+  transition: transform 0.25s var(--ease-spring);
+}
+
+.selectable:hover:not([aria-disabled='true']),
+.selectable:focus-visible {
+  transform: translateY(-14px) rotate(-1.5deg);
+}
+
+.selectable:hover:not([aria-disabled='true'])::after,
+.selectable:focus-visible::after {
+  box-shadow:
+    0 0 0 2px var(--brand-2),
+    0 0 calc(var(--w) * 0.5) var(--brand-glow),
+    0 calc(var(--w) * 0.2) calc(var(--w) * 0.4) calc(var(--w) * -0.1) rgb(0 0 0 / 0.8);
+}
+
+.selectable:focus-visible {
+  outline: none;
+}
+
+.selectable[aria-disabled='true'] {
+  cursor: default;
+}

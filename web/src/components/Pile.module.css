@@ -1,0 +1,55 @@
+.pile {
+  --w: clamp(46px, 9vw, 64px);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: calc(var(--w) + 10px);
+}
+
+.stack {
+  position: relative;
+  width: var(--w);
+  aspect-ratio: 5 / 7;
+}
+
+.layer,
+.empty {
+  position: absolute;
+  inset: 0;
+  border-radius: calc(var(--w) * 0.09);
+  overflow: hidden;
+  box-shadow: 0 2px 4px rgb(0 0 0 / 0.5);
+}
+
+.layer > * {
+  --w: inherit;
+}
+
+.empty {
+  border: 1px dashed var(--border-strong);
+  box-shadow: none;
+}
+
+.count {
+  position: absolute;
+  bottom: -10px;
+  right: -6px;
+  min-width: 30px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-2);
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.human .count {
+  color: var(--human);
+}
+
+.computer .count {
+  color: var(--computer);
+}

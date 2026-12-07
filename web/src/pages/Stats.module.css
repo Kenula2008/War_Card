@@ -1,0 +1,379 @@
+.page {
+  display: grid;
+  gap: 24px;
+  padding-block: clamp(32px, 6vh, 64px) 0;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 8px;
+}
+
+.head h1 {
+  margin: 12px 0 8px;
+  font-size: clamp(2rem, 5vw, 3rem);
+}
+
+/* --- Overview: hero figure + tiles --------------------------------------- */
+
+.overview {
+  display: grid;
+  grid-template-columns: minmax(280px, 1fr) 2fr;
+  gap: 24px;
+}
+
+.hero {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  padding: 28px;
+}
+
+.heroLabel {
+  color: var(--text-2);
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+/* Figures use the body sans with its normal (proportional) digits. */
+.heroValue {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: clamp(3.4rem, 7vw, 4.6rem);
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  margin: 0;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--border);
+}
+
+.tile {
+  display: grid;
+  align-content: space-between;
+  gap: 10px;
+  padding: 20px 22px;
+  background: var(--bg-1);
+}
+
+.tile dt {
+  color: var(--text-2);
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.tile dd {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 8px;
+  margin: 0;
+}
+
+.tileValue {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 2rem;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.tileDetail {
+  color: var(--text-2);
+  font-size: 0.85rem;
+}
+
+/* --- Win / loss / draw: thin segmented bar + legend ---------------------- */
+
+.record {
+  display: grid;
+  gap: 12px;
+  margin-top: 18px;
+}
+
+.segments {
+  display: flex;
+  gap: 2px;
+  height: 8px;
+}
+
+.segments span {
+  flex-basis: 0;
+  min-width: 4px;
+}
+
+.segments span:first-child {
+  border-top-left-radius: 999px;
+  border-bottom-left-radius: 999px;
+}
+
+.segments span:last-child {
+  border-top-right-radius: 999px;
+  border-bottom-right-radius: 999px;
+}
+
+.segWin {
+  background: var(--human-mark);
+}
+
+.segLoss {
+  background: var(--computer-mark);
+}
+
+.segDraw {
+  background: var(--neutral-mark);
+}
+
+.legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-2);
+  font-size: 0.88rem;
+}
+
+.legend li {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.legend b {
+  color: var(--text);
+}
+
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+}
+
+/* --- Panels -------------------------------------------------------------- */
+
+.panel {
+  padding: 24px 28px;
+}
+
+.panelTitle {
+  margin-bottom: 18px;
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 1.1rem;
+  letter-spacing: 0;
+}
+
+/* --- Meter list ------------------------------------------------------------ */
+
+.meters {
+  display: grid;
+  gap: 18px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.meterRow {
+  display: grid;
+  grid-template-columns: minmax(150px, 220px) 1fr 52px;
+  align-items: center;
+  gap: 18px;
+}
+
+.meterName {
+  display: grid;
+  font-weight: 600;
+}
+
+.meterSub {
+  color: var(--text-2);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.meterTrack {
+  height: 12px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--meter-track);
+}
+
+.meterFill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--meter-fill);
+  transition: width 0.8s var(--ease-out);
+}
+
+.meterValue {
+  font-weight: 700;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- History table --------------------------------------------------------- */
+
+.tableWrap {
+  overflow-x: auto;
+  margin: 0 -8px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.93rem;
+}
+
+.table th {
+  padding: 8px;
+  border-bottom: 1px solid var(--border-strong);
+  color: var(--text-2);
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-align: left;
+  white-space: nowrap;
+}
+
+.table td {
+  padding: 10px 8px;
+  border-bottom: 1px solid var(--border);
+  white-space: nowrap;
+}
+
+.table tbody tr:hover td {
+  background: var(--surface);
+}
+
+.num {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.rowActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 2px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+
+.badge span {
+  font-size: 0.65rem;
+}
+
+.badge-win span {
+  color: var(--human);
+}
+
+.badge-loss span {
+  color: var(--computer);
+}
+
+.badge-draw span {
+  color: var(--text-3);
+}
+
+.more {
+  margin-top: 14px;
+}
+
+/* --- Empty state and confirm dialog ---------------------------------------- */
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: 16px;
+  max-width: 560px;
+  padding-block: clamp(64px, 14vh, 140px) 40px;
+  text-align: center;
+}
+
+.empty h1 {
+  font-size: clamp(2rem, 5vw, 2.8rem);
+}
+
+.emptyArt {
+  display: flex;
+  margin-bottom: 16px;
+}
+
+.emptyArt > * + * {
+  margin-left: -24px;
+}
+
+.confirm {
+  display: grid;
+  gap: 14px;
+  padding: 28px;
+}
+
+.confirm h2 {
+  font-size: 1.4rem;
+}
+
+.confirmActions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 8px;
+}
+
+.danger {
+  --btn-bg: rgb(255 92 122 / 0.14);
+  --btn-border: rgb(255 92 122 / 0.45);
+  --btn-color: #ffb3c1;
+}
+
+.danger:hover {
+  --btn-bg: rgb(255 92 122 / 0.24);
+}
+
+@media (max-width: 900px) {
+  .overview {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .tiles {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .meterRow {
+    grid-template-columns: 1fr auto;
+    gap: 8px 12px;
+  }
+
+  .meterTrack {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+
+  .panel {
+    padding: 20px;
+  }
+}
