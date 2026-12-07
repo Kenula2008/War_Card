@@ -239,6 +239,26 @@ def format_html(
 
 # --- Saving ----------------------------------------------------------------
 
+REPORT_FOLDER = "War Card reports"
+
+
+def documents_dir() -> Path:
+    """The user's Documents folder.
+
+    platformdirs finds the real one, which on Windows may have been moved,
+    for example into OneDrive. Without it, fall back to ~/Documents.
+    """
+    try:
+        from platformdirs import user_documents_dir
+    except ImportError:
+        return Path.home() / "Documents"
+    return Path(user_documents_dir())
+
+
+def default_report_dir() -> Path:
+    """Where match reports are saved unless the player chooses a folder."""
+    return documents_dir() / REPORT_FOLDER
+
 
 def save_log(text: str, page: str, directory: Path, started_at: datetime) -> tuple[Path, Path]:
     """Write the text log and HTML report and return both paths.

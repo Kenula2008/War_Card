@@ -1,4 +1,4 @@
-# Game output logs
+# Match reports from older versions, which saved them next to the game
 logs/
 
 # Python
@@ -6,6 +6,12 @@ __pycache__/
 *.py[cod]
 .venv/
 venv/
+
+# Build output (python -m build, PyInstaller)
+dist/
+build/
+*.spec
+*.egg-info/
 
 # Test and lint tools
 .pytest_cache/

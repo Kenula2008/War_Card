@@ -1,4 +1,56 @@
-# Tool settings for development. Packaging metadata is added in a later stage.
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "war-card"
+dynamic = ["version"]
+description = "The card game War in your terminal: Classic and Tactics modes against the computer."
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "Kenula2008" }]
+keywords = ["war", "card game", "terminal game", "rich"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: Console",
+    "Intended Audience :: End Users/Desktop",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3.14",
+    "Programming Language :: Python :: 3.15",
+    "Topic :: Games/Entertainment",
+]
+dependencies = [
+    "platformdirs>=4",  # finds the Documents folder for match reports
+    "rich>=13",         # the terminal game's colours and layout
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=9.0", "pytest-cov>=7.0", "ruff>=0.17"]
+
+[project.scripts]
+war-card = "war_card.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/Kenula2008/War_Card"
+Changelog = "https://github.com/Kenula2008/War_Card/blob/main/CHANGELOG.md"
+Issues = "https://github.com/Kenula2008/War_Card/issues"
+
+[tool.hatch.version]
+path = "war_card/__init__.py"
+
+[tool.hatch.build.targets.sdist]
+include = ["war_card", "tests", "war.py", "CHANGELOG.md"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["war_card"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

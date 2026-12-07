@@ -21,7 +21,7 @@ from . import __version__
 from .cards import Card
 from .game import ChoiceRequest, Flip, Game, GameResult, Length, Mode, Player, Round
 from .match import MAX_GAMES, MatchSettings, computer_chooser, simulate_match
-from .report import match_score, save_match
+from .report import default_report_dir, match_score, save_match
 from .strategies import Difficulty
 
 T = TypeVar("T")
@@ -165,13 +165,13 @@ class TerminalGame:
         self,
         console: Console | None = None,
         read: Reader | None = None,
-        log_dir: Path = Path("logs"),
+        log_dir: Path | None = None,
         seed: int | None = None,
         clear_screen: bool = True,
     ) -> None:
         self.console = console or Console()
         self.read = read or self.console.input
-        self.log_dir = log_dir
+        self.log_dir = log_dir if log_dir is not None else default_report_dir()
         self.clear_screen = clear_screen
         self._first_seed = seed
         # The game being played and its settings, used by the card chooser.
