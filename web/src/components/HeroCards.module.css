@@ -1,0 +1,46 @@
+.stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: clamp(300px, 46vw, 480px);
+  perspective: 1200px;
+}
+
+.glow {
+  position: absolute;
+  width: 70%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle, rgb(139 108 255 / 0.45), transparent 62%),
+    radial-gradient(circle at 70% 70%, rgb(255 200 87 / 0.2), transparent 55%);
+  filter: blur(30px);
+}
+
+.fan {
+  position: relative;
+  width: 1px;
+  height: 1px;
+  transform-style: preserve-3d;
+}
+
+.slot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  translate: -50% -50%;
+  transform-origin: 50% 120%;
+}
+
+/* Keep the fan inside its column on laptop-sized screens. */
+@media (max-width: 1360px) and (min-width: 961px) {
+  .fan {
+    scale: 0.82;
+  }
+}
+
+@media (max-width: 600px) {
+  .fan {
+    scale: 0.62;
+  }
+}

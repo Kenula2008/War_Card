@@ -1,0 +1,464 @@
+.table {
+  display: grid;
+  grid-template-rows: auto auto minmax(230px, 1fr) auto auto;
+  gap: clamp(10px, 2vh, 18px);
+  width: 100%;
+  max-width: 1040px;
+  min-height: calc(100dvh - var(--nav-height));
+  margin: 0 auto;
+  padding: clamp(12px, 2.4vh, 24px) clamp(12px, 3vw, 28px) clamp(16px, 3vh, 28px);
+}
+
+/* --- HUD ---------------------------------------------------------------- */
+
+.hud {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+}
+
+.hudInfo {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.chip {
+  padding: 4px 10px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
+.hudText {
+  color: var(--text-2);
+  font-size: 0.9rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.matchScore {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.6rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.scoreDash {
+  color: var(--text-3);
+}
+
+.hudActions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+  grid-column: 3;
+}
+
+.speed {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+}
+
+.speed button {
+  padding: 5px 11px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--text-3);
+  font-size: 0.8rem;
+  font-weight: 700;
+  transition:
+    color 0.2s,
+    background 0.2s;
+}
+
+.speed button:hover {
+  color: var(--text);
+}
+
+.speed .speedOn {
+  background: var(--surface-3);
+  color: var(--text);
+}
+
+/* --- Players ------------------------------------------------------------- */
+
+.side {
+  display: flex;
+  align-items: center;
+  gap: clamp(12px, 3vw, 24px);
+  padding: 12px clamp(12px, 2.4vw, 20px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.sideComputer {
+  border-top-color: rgb(255 107 87 / 0.28);
+}
+
+.sideHuman {
+  border-bottom-color: rgb(46 230 197 / 0.28);
+}
+
+.player {
+  display: grid;
+  line-height: 1.25;
+}
+
+.sideHuman .player {
+  margin-left: auto;
+  text-align: right;
+}
+
+.playerName {
+  font-family: var(--font-display);
+  font-weight: 600;
+  font-size: 1rem;
+}
+
+.playerCount {
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.opponentHand {
+  display: flex;
+  margin-left: auto;
+}
+
+.opponentHand > * + * {
+  margin-left: -14px;
+}
+
+/* --- Arena --------------------------------------------------------------- */
+
+.arena {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: clamp(10px, 3vw, 36px);
+  padding: clamp(16px, 3vh, 28px) clamp(8px, 3vw, 32px);
+  border-radius: 999px / 70%;
+  background:
+    radial-gradient(60% 70% at 50% 50%, rgb(139 108 255 / 0.14), transparent 70%),
+    radial-gradient(100% 100% at 50% 50%, rgb(17 17 29 / 0.9), rgb(8 8 14 / 0.6));
+  box-shadow:
+    inset 0 0 0 1px var(--border),
+    inset 0 0 80px rgb(0 0 0 / 0.6);
+}
+
+.battle {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: clamp(8px, 2vw, 18px);
+  min-height: 100%;
+}
+
+.battle-human {
+  justify-content: flex-end;
+}
+
+.battle-computer {
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+}
+
+.slot {
+  position: relative;
+  z-index: 1;
+}
+
+.slotEmpty {
+  width: clamp(84px, 21vw, 132px);
+  aspect-ratio: 5 / 7;
+  border: 1px dashed var(--border-strong);
+  border-radius: 10px;
+  opacity: 0.6;
+}
+
+.warStack {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.warGroup {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.faceDown {
+  display: flex;
+}
+
+.faceDown > * + * {
+  margin-left: -26px;
+}
+
+.centre {
+  display: grid;
+  place-items: center;
+  min-width: clamp(70px, 16vw, 170px);
+}
+
+.centreText {
+  font-family: var(--font-display);
+  font-weight: 800;
+  text-align: center;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.tone-vs {
+  color: var(--text-3);
+  font-size: 1rem;
+  letter-spacing: 0.2em;
+}
+
+.tone-war {
+  color: var(--gold);
+  font-size: clamp(1.6rem, 5vw, 2.8rem);
+  letter-spacing: 0.04em;
+  text-shadow:
+    0 0 24px rgb(255 200 87 / 0.6),
+    0 0 60px rgb(255 200 87 / 0.3);
+}
+
+.tone-human,
+.tone-computer {
+  font-size: clamp(0.85rem, 2vw, 1.1rem);
+  white-space: normal;
+}
+
+.tone-human {
+  color: var(--human);
+}
+
+.tone-computer {
+  color: var(--computer);
+}
+
+/* --- Score bar ------------------------------------------------------------ */
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.barLabel {
+  min-width: 64px;
+  color: var(--text-2);
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.barLabel:last-child {
+  text-align: right;
+}
+
+.barLabel b {
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+}
+
+.barTrack {
+  position: relative;
+  display: flex;
+  flex: 1;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--surface-2);
+}
+
+.barHuman {
+  height: 100%;
+  background: linear-gradient(90deg, #17b89c, var(--human));
+  box-shadow: 0 0 16px var(--human-glow);
+  transition: width 0.6s var(--ease-out);
+}
+
+.barComputer {
+  flex: 1;
+  height: 100%;
+  background: linear-gradient(90deg, var(--computer), #d9442f);
+}
+
+/* --- Hand and controls ------------------------------------------------- */
+
+.handArea {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  flex: 1;
+}
+
+.prompt {
+  color: var(--text-2);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.promptWar {
+  color: var(--gold);
+  animation: pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.hand {
+  display: flex;
+  gap: clamp(8px, 2vw, 16px);
+  padding-top: 8px;
+}
+
+.handSlot {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+}
+
+.handKey {
+  font-size: 0.75rem;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex: 1;
+}
+
+.controls kbd {
+  margin-left: 2px;
+}
+
+.flipButton {
+  min-width: 170px;
+}
+
+.flipButton kbd {
+  background: rgb(0 0 0 / 0.12);
+  border-color: rgb(0 0 0 / 0.2);
+  color: inherit;
+}
+
+/* --- Dialogs ------------------------------------------------------------- */
+
+.dialogBody {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 32px 28px 28px;
+  text-align: center;
+}
+
+.dialogTitle {
+  font-size: 1.8rem;
+}
+
+.dialogStats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  width: 100%;
+  margin: 6px 0 8px;
+}
+
+.dialogStats div {
+  padding: 12px 8px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.dialogStats dt {
+  color: var(--text-2);
+  font-size: 0.8rem;
+}
+
+.dialogStats dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.3rem;
+}
+
+.dialogActions {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+  margin-top: 8px;
+}
+
+.dialogHint {
+  color: var(--text-3);
+  font-size: 0.82rem;
+}
+
+/* --- Small screens ------------------------------------------------------- */
+
+@media (max-width: 700px) {
+  .hud {
+    grid-template-columns: 1fr auto;
+  }
+
+  .matchScore {
+    grid-row: 1;
+    grid-column: 2;
+    font-size: 1.3rem;
+  }
+
+  .hudActions {
+    grid-column: 1 / -1;
+    justify-content: space-between;
+  }
+
+  .arena {
+    border-radius: var(--radius-lg);
+  }
+
+  .warStack {
+    display: none;
+  }
+
+  .sideHuman {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .sideHuman .player {
+    display: none;
+  }
+
+  .controls :global(.btn):not(.flipButton) kbd {
+    display: none;
+  }
+}

@@ -3,8 +3,11 @@
 [![CI](https://github.com/Kenula2008/War_Card/actions/workflows/ci.yml/badge.svg)](https://github.com/Kenula2008/War_Card/actions/workflows/ci.yml)
 [![PyPI](https://img.shields.io/pypi/v/war-card)](https://pypi.org/project/war-card/)
 [![Python](https://img.shields.io/pypi/pyversions/war-card)](https://pypi.org/project/war-card/)
+[![Website](https://github.com/Kenula2008/War_Card/actions/workflows/pages.yml/badge.svg)](https://kenula2008.github.io/War_Card/)
 
-The card game **War** in your terminal: you against the computer, with coloured cards, a live score and a styled match report at the end.
+**▶ Play in your browser: [kenula2008.github.io/War_Card](https://kenula2008.github.io/War_Card/)**
+
+The card game **War**, you against the computer: in your terminal with coloured cards, a live score and a styled match report, or in your browser as an installable app.
 
 There are two ways to play: **Classic War**, the traditional game of chance, and **Tactics**, where you hold three cards and choose which one to play against a computer that counts cards.
 
@@ -47,7 +50,18 @@ Enter flip  ·  a auto-play to the end  ·  q quit:
 - **Easy to install:** `pipx install war-card`, or download a single program file for Windows, macOS or Linux.
 - **170+ automated tests**, run on every push on Python 3.10 to 3.15, on Linux and Windows.
 
-## Install
+## Web version
+
+The browser version at **[kenula2008.github.io/War_Card](https://kenula2008.github.io/War_Card/)** has everything the terminal game has, plus:
+
+- Animated cards and wars, sound effects and three play speeds
+- Stats and match history saved on your device, with downloadable match reports
+- Install it as an app on a phone or computer, and play offline
+- Full keyboard controls, screen reader support and a reduced-motion mode
+
+It's built with React and TypeScript (in [`web/`](https://github.com/Kenula2008/War_Card/tree/main/web)). The game engine was ported to TypeScript, **including Python's random number generator**, so a seed deals exactly the same cards in both versions: a Classic match on the website can be replayed with `war-card --auto`. Shared test cases in [`shared/engine-parity.json`](https://github.com/Kenula2008/War_Card/blob/main/shared/engine-parity.json), 1,711 rounds recorded from the Python engine, prove the two engines play identically.
+
+## Install the terminal version
 
 ### Option 1: download and play (no Python needed)
 
@@ -178,6 +192,29 @@ ruff check .           # look for bugs and style problems
 ruff format .          # format the code
 ```
 
+### Web version
+
+Needs Node.js 24 or newer.
+
+```bash
+cd web
+npm install
+npm run dev            # http://localhost:5173/War_Card/
+npm test               # unit and component tests (Vitest)
+npm run lint           # oxlint
+npm run typecheck      # TypeScript
+npm run build          # production build in web/dist
+npm run e2e            # end-to-end tests in a real browser (Playwright, after a build)
+```
+
+The first `npm run e2e` needs a browser: `npx playwright install chromium`, or use an installed one with `PW_CHANNEL=msedge npm run e2e`.
+
+If you change the Python game rules, regenerate the shared test cases with `python scripts/make_parity_cases.py`, then make the TypeScript engine match them.
+
+Pushes to `main` that change `web/` deploy the site to GitHub Pages ([`pages.yml`](https://github.com/Kenula2008/War_Card/blob/main/.github/workflows/pages.yml)).
+
+### Continuous integration
+
 Every push and pull request runs the same checks on GitHub Actions ([`ci.yml`](https://github.com/Kenula2008/War_Card/blob/main/.github/workflows/ci.yml)). CI also builds the package and installs it in a clean environment.
 
 ### Releasing a new version
@@ -206,9 +243,18 @@ War_Card/
 │   ├── interactive.py   # The terminal game: menus, cards and score (rich)
 │   └── cli.py           # Command-line options and the `war-card` command
 ├── tests/               # pytest tests for every module
+├── web/                 # The browser version (React + TypeScript)
+│   ├── src/engine/      # The game engine, ported from Python
+│   ├── src/pages/       # Home, Play, Stats, Rules, Story
+│   └── e2e/             # End-to-end tests (Playwright)
+├── shared/
+│   └── engine-parity.json  # Rounds both engines must play identically
+├── scripts/
+│   └── make_parity_cases.py  # Records engine-parity.json from the Python engine
 ├── .github/workflows/
-│   ├── ci.yml           # Lint, tests and a package build on every push / pull request
-│   └── release.yml      # Builds and publishes a release when a version tag is pushed
+│   ├── ci.yml           # Python and web checks on every push / pull request
+│   ├── release.yml      # Builds and publishes a release when a version tag is pushed
+│   └── pages.yml        # Deploys the website to GitHub Pages
 ├── war.py               # Launcher: `python war.py`
 ├── pyproject.toml       # Package details, dependencies, and pytest / coverage / ruff settings
 ├── CHANGELOG.md         # What changed in each version

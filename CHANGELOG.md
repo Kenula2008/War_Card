@@ -3,6 +3,24 @@
 All notable changes to War Card are listed here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-07
+
+War in the browser: play at https://kenula2008.github.io/War_Card/
+
+### Added
+
+- A web version built with React and TypeScript: Classic and Tactics, Easy and Hard computers, 1 to 5 games, every game length.
+- Animated cards, war sequences, synthesized sound effects (with mute) and three play speeds.
+- Stats and match history saved in the browser: win rate, streaks, biggest wars, and downloadable match reports.
+- Installable as an app on phones and desktops, and playable offline.
+- Keyboard controls, screen reader announcements and a reduced-motion mode.
+- A landing page and a "How it was built" story page.
+- The game engine ported to TypeScript, including Python's random number generator, so a seed deals the same cards in the browser as in the terminal.
+- `shared/engine-parity.json`: 1,711 rounds recorded from the Python engine that the TypeScript engine must reproduce exactly. A Python test keeps it up to date.
+- CI for the web app (lint, formatting, type-check, unit, component and end-to-end tests with accessibility checks) and automatic deployment to GitHub Pages.
+
+The terminal game itself is unchanged.
+
 ## [1.0.0] - 2026-12-07
 
 The first public release: War is now an installable game.
@@ -60,5 +78,6 @@ The original version, written for the Computer Programming module of my Foundati
 - 1 to 5 games per run, chosen on the command line.
 - A log of every round, saved as text and HTML.
 
+[1.1.0]: https://github.com/Kenula2008/War_Card/releases/tag/v1.1.0
 [1.0.0]: https://github.com/Kenula2008/War_Card/releases/tag/v1.0.0
 [0.1.0]: https://github.com/Kenula2008/War_Card/tree/v0.1-coursework
