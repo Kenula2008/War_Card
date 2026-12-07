@@ -1,17 +1,37 @@
-"""Command-line entry point: reads the options, plays the games, saves the log."""
+"""Command-line entry point.
+
+* ``python war.py`` starts the interactive game (menus, Classic and Tactics).
+* ``python war.py --auto`` (or giving a number of games, as in the original
+  coursework version) plays a whole match automatically and saves a log.
+"""
 
 import argparse
 import random
+import sys
 from datetime import datetime
 from pathlib import Path
 
-from .game import play_game
-from .report import format_log, game_winner_text, match_summary, save_log
+from . import __version__
+from .game import Length, Mode
+from .match import MAX_GAMES, MIN_GAMES, MatchSettings, simulate_match
+from .report import game_winner_text, match_summary, save_match
+from .strategies import Difficulty
 
-MIN_GAMES = 1
-MAX_GAMES = 5
 DEFAULT_GAMES = 1
 LOG_DIR = Path("logs")
+
+
+def use_utf8_output() -> None:
+    """Make sure card suits and box drawings can be printed.
+
+    A Windows console window already accepts any character, but when the
+    output goes to a pipe or a file, Windows Python falls back to an old
+    encoding (such as cp1252) that has no ♠ ♥ ♦ ♣ and would crash.
+    """
+    for stream in (sys.stdout, sys.stderr):
+        encoding = (getattr(stream, "encoding", None) or "").lower().replace("-", "")
+        if encoding != "utf8" and hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
 
 
 def parse_game_count(value: str | None) -> int:
@@ -30,36 +50,87 @@ def parse_game_count(value: str | None) -> int:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="war_card",
-        description="Play the War card game: Human vs Computer.",
+        description=(
+            "Play the War card game: Human vs Computer. "
+            "Run with no options for the interactive game."
+        ),
     )
     parser.add_argument(
         "games",
         nargs="?",
-        help=f"number of games to play ({MIN_GAMES}-{MAX_GAMES}, default {DEFAULT_GAMES})",
+        help=(
+            f"simulate a match of this many games ({MIN_GAMES}-{MAX_GAMES}) "
+            "instead of playing interactively"
+        ),
+    )
+    parser.add_argument(
+        "--auto",
+        action="store_true",
+        help="simulate a match automatically and save a log (no menus)",
     )
     parser.add_argument(
         "--seed",
         type=int,
-        help="replay an exact game by using the same seed (shown in every log)",
+        help="replay an exact match by using the same seed (shown in every log)",
     )
+
+    simulation = parser.add_argument_group("simulation options (with --auto)")
+    simulation.add_argument("--mode", choices=[m.value for m in Mode], help="default: classic")
+    simulation.add_argument(
+        "--length", choices=[length.name.lower() for length in Length], help="default: full"
+    )
+    simulation.add_argument(
+        "--difficulty",
+        choices=[d.value for d in Difficulty],
+        help="computer difficulty in tactics mode (default: hard)",
+    )
+    simulation.add_argument("--no-log", action="store_true", help="don't save the .txt / .html log")
+    parser.add_argument("--version", action="version", version=f"%(prog)s {__version__}")
     return parser
 
 
-def main(argv: list[str] | None = None) -> int:
-    args = build_parser().parse_args(argv)
-    count = parse_game_count(args.games)
+def run_simulation(args: argparse.Namespace) -> int:
+    settings = MatchSettings(
+        mode=Mode(args.mode or Mode.CLASSIC.value),
+        length=Length[(args.length or "full").upper()],
+        difficulty=Difficulty(args.difficulty or Difficulty.HARD.value),
+        games=parse_game_count(args.games),
+    )
     seed = args.seed if args.seed is not None else random.randrange(1_000_000)
-
-    rng = random.Random(seed)
     started_at = datetime.now()
-    results = [play_game(rng) for _ in range(count)]
+    results = simulate_match(settings, seed)
 
     for number, result in enumerate(results, start=1):
         print(f"Game {number}: {game_winner_text(result)} ({len(result.rounds)} rounds)")
-    if count > 1:
+    if settings.games > 1:
         print(match_summary(results))
 
-    txt_path, html_path = save_log(format_log(results, started_at, seed), LOG_DIR, started_at)
-    print(f"Logs saved to {txt_path} and {html_path}")
+    if not args.no_log:
+        txt_path, html_path = save_match(results, started_at, seed, settings, LOG_DIR)
+        print(f"Logs saved to {txt_path} and {html_path}")
     print(f"Seed : {seed}")
     return 0
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    simulate = args.auto or args.games is not None
+    use_utf8_output()
+
+    if not simulate:
+        used = [name for name in ("mode", "length", "difficulty") if getattr(args, name)]
+        if used or args.no_log:
+            parser.error("--mode, --length, --difficulty and --no-log only work with --auto")
+        try:
+            from .interactive import TerminalGame  # only the interactive game needs rich
+        except ImportError:
+            print("The interactive game needs the 'rich' package. Install it with:")
+            print("    pip install -r requirements.txt")
+            print("Or run a simulation without it: python war.py --auto")
+            return 1
+
+        TerminalGame(seed=args.seed, log_dir=LOG_DIR).run()
+        return 0
+
+    return run_simulation(args)
