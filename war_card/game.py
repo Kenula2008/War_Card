@@ -129,9 +129,7 @@ def play_round(number: int, hands: Hands, rng: random.Random) -> Round:
             break
 
         # Tie: a war. Each player needs 3 face-down cards plus 1 to flip.
-        short = next(
-            (p for p in Player if len(hands[p]) < WAR_FACE_DOWN + 1), None
-        )
+        short = next((p for p in Player if len(hands[p]) < WAR_FACE_DOWN + 1), None)
         if short is not None:
             forfeited_by = short
             winner = short.opponent
