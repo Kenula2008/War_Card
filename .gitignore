@@ -1,7 +1,5 @@
 # Game output logs
 logs/
-*.txt
-*.html
 
 # Python
 __pycache__/
