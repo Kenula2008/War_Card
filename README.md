@@ -1,5 +1,7 @@
 # War Card Game
 
+[![CI](https://github.com/Kenula2008/War_Card/actions/workflows/ci.yml/badge.svg)](https://github.com/Kenula2008/War_Card/actions/workflows/ci.yml)
+
 A console version of the classic card game **War**, played between a Human and the Computer.
 Every flip, war and result is recorded in a log saved as both `.txt` and `.html`.
 
@@ -13,6 +15,7 @@ Written in Python using only the standard library. It started as coursework for 
 - **Replayable games:** every log records a seed, and running with `--seed` replays that exact game
 - A timestamped log of every round, saved as plain text and HTML
 - Game engine kept separate from input and output, so it's easy to test and reuse
+- 100+ automated tests, run on every push on Python 3.10 to 3.15 (Linux and Windows)
 
 ## Requirements
 
@@ -103,6 +106,28 @@ Computer wins the game
 Final score : Human 1 - 2 Computer
 ```
 
+## Development
+
+Set up a virtual environment and install the development tools (pytest, ruff):
+
+```bash
+python -m venv .venv
+.venv\Scripts\activate         # Windows
+source .venv/bin/activate         # macOS / Linux
+pip install -r requirements-dev.txt
+```
+
+Then:
+
+```bash
+pytest                 # run the tests
+pytest --cov           # run the tests with a coverage report
+ruff check .           # look for bugs and style problems
+ruff format .          # format the code
+```
+
+Every push and pull request runs the same checks on GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)).
+
 ## Project structure
 
 ```
@@ -114,7 +139,12 @@ War_Card/
 │   ├── game.py       # Game engine: rounds, wars and results (no printing)
 │   ├── report.py     # Turns results into .txt / .html logs
 │   └── cli.py        # Command-line options and running the games
+├── tests/            # pytest tests for every module
+├── .github/workflows/
+│   └── ci.yml        # Runs lint and tests on every push / pull request
 ├── war.py            # Launcher: `python war.py`
+├── pyproject.toml    # pytest, coverage and ruff settings
+├── requirements-dev.txt
 ├── LICENSE
 └── README.md
 ```

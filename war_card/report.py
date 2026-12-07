@@ -30,9 +30,7 @@ def format_round(round_: Round) -> list[str]:
         else:
             lines.append(f"    {round_.winner} wins the war ({round_.cards_won} cards)")
 
-    lines.append(
-        f"    Decks : Human = {round_.human_cards}, Computer = {round_.computer_cards}"
-    )
+    lines.append(f"    Decks : Human = {round_.human_cards}, Computer = {round_.computer_cards}")
     return lines
 
 

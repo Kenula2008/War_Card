@@ -31,10 +31,6 @@ class Card:
 
 def create_deck() -> list[Card]:
     """Return a new, unshuffled 54-card deck: 52 standard cards plus 2 Jokers."""
-    deck = [
-        Card(rank, suit, value)
-        for value, rank in enumerate(RANKS, start=2)
-        for suit in SUITS
-    ]
+    deck = [Card(rank, suit, value) for value, rank in enumerate(RANKS, start=2) for suit in SUITS]
     deck += [Card("Joker", "Red", JOKER_VALUE), Card("Joker", "Black", JOKER_VALUE)]
     return deck

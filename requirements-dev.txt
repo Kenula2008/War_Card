@@ -1,0 +1,4 @@
+# Tools for development only. The game itself needs no packages.
+pytest>=9.0
+pytest-cov>=7.0
+ruff>=0.17
